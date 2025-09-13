@@ -1,12 +1,13 @@
 
 import Data.List hiding (find)
 main :: IO ()
-main = do 
+main = do
     putStrLn (convertStoryText intro)
     gameLoop (GameState (Room (RoomID 0) "Test" []))
 
 data Command =
-    Go Direction
+    Go Direction |
+    Help
 
 data GameState = GameState {
     room :: Room
@@ -32,7 +33,7 @@ newtype ItemID = ItemID Int deriving (Eq, Show)
 
 gameLoop :: GameState -> IO ()
 gameLoop g = do
-    putStrLn (roomDesc (room g))
+    putStrLn (convertStoryText (describe (roomID (room g))))
     putStr "> "
     input <- getLine
     case parse input of
@@ -49,6 +50,7 @@ parse s
     | "go south" `isPrefixOf` s = Just (Go South)
     | "go east" `isPrefixOf` s  = Just (Go East)
     | "go west" `isPrefixOf` s  = Just (Go West)
+    | "help" `isPrefixOf` s     = Just Help
     | otherwise                 = Nothing
 
 
@@ -72,7 +74,7 @@ intro = StoryText [
     "",
     "---- Interactive Story Detective Game ----",
     "",
-    "Richard Ridley, a middle-aged man with long brown hair and a tall, slim figure, was sitting patiently waiting for the Chief of Police to make the announcement.", 
+    "Richard Ridley, a middle-aged man with long brown hair and a tall, slim figure, was sitting patiently waiting for the Chief of Police to make the announcement.",
     "",
     "",
     "\"... With great honor, I award the King's Police Medal to one of the finest detectives amongst this precinct, Richard Ridley. His bravery and cunning has led him to solve some of the most complex mysteries that have caused pain and grief to our citizens. May he continue to serve our community in these troubling times.\"",
@@ -80,11 +82,11 @@ intro = StoryText [
     "",
     "",
     "The next day, Detective Ridley decides to go into work, even though he has been advised by his psychiatrist to take some time off.",
-    "He arrives at his desk to be comfronted with a mysterious box and a note. What could it be? Who could have sent it? He looks around the office and then back to the box; everything seems business-as-usual."]
+    ""]
 
 
 describe :: RoomID -> StoryText
-describe (RoomID 0) = StoryText [""]
+describe (RoomID 0) = StoryText ["He arrives at his desk to be comfronted with a mysterious box and a note. What could it be? Who could have sent it? He looks around the office and then back to the box; everything seems business-as-usual."]
 
 {-
     Richard Ridley
